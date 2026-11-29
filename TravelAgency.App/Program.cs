@@ -51,24 +51,24 @@ public class Program
         using var db = new TravelAgencyDbContext();
         
         // COUNTRY
-        var country = new Countries
+        var country = new Country
         {
-            Country = "Georgia"
+            CountryName = "Georgia"
         };
 
         db.Countries.Add(country);
         db.SaveChanges();
 
         // CITIES
-        var tbilisi = new Cities
+        var tbilisi = new City
         {
-            City = "Tbilisi",
+            CityName = "Tbilisi",
             Country = country
         };
 
-        var batumi = new Cities
+        var batumi = new City
         {
-            City = "Batumi",
+            CityName = "Batumi",
             Country = country
         };
 
@@ -77,7 +77,7 @@ public class Program
 
         // HOTELS
         db.Hotels.AddRange(
-            new Hotels
+            new Hotel
             {
                 Name = "Hilton Tbilisi",
                 City = tbilisi,
@@ -86,7 +86,7 @@ public class Program
                 IsFoodIncluded = true,
                 ExtraOptions = "Pool, Wi-Fi"
             },
-            new Hotels
+            new Hotel
             {
                 Name = "Batumi Hotel",
                 City = batumi,
@@ -99,7 +99,7 @@ public class Program
 
         // TOURISTS
         db.Tourists.AddRange(
-            new Tourists
+            new Tourist
             {
                 PersonalId = "12345678901",
                 FirstName = "John",
@@ -107,7 +107,7 @@ public class Program
                 BirthDate = new DateTime(1995, 5, 10),
                 PhoneNumber = "+995555123456"
             },
-            new Tourists
+            new Tourist
             {
                 PersonalId = "98765432109",
                 FirstName = "Anna",
@@ -118,7 +118,7 @@ public class Program
         );
 
         // TOURS
-        var tour = new Tours
+        var tour = new Tour
         {
             Name = "Georgia Tour",
             Start = new DateTime(2027, 6, 1),
@@ -132,13 +132,13 @@ public class Program
 
         // CITY TOURS
         db.CityTours.AddRange(
-            new CityTours
+            new CityTour
             {
                 City = tbilisi,
                 Tour = tour,
                 Duration = 5
             },
-            new CityTours
+            new CityTour
             {
                 City = batumi,
                 Tour = tour,

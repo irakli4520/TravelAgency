@@ -1,6 +1,6 @@
 namespace TravelAgency.Entities;
 
-public class Tourists
+public class Tourist
 {
     public int Id { get; set; }
     public string PersonalId { get; set; } = null!;
@@ -8,5 +8,5 @@ public class Tourists
     public string LastName { get; set; } = null!;
     public DateTime BirthDate { get; set; }
     public string PhoneNumber { get; set; } = null!;
-    public ICollection<Tours>? ToursVisited { get; set; }
+    public ICollection<Tour>? ToursVisited { get; set; }
 }

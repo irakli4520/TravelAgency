@@ -1,11 +1,11 @@
 namespace TravelAgency.Entities;
 
-public class Cities
+public class City
 {
     public int Id { get; set; }
-    public string City { get; set; } = null!;
-    public Countries Country { get; set; } = null!;
-    public ICollection<Hotels>? Hotels { get; set; }
-    public ICollection<Tours>? Tours { get; set; }
-    public ICollection<CityTours> CityTours { get; set; } = null!;
+    public string CityName { get; set; } = null!;
+    public Country Country { get; set; } = null!;
+    public ICollection<Hotel>? Hotels { get; set; }
+    public ICollection<Tour>? Tours { get; set; }
+    public ICollection<CityTour> CityTours { get; set; } = null!;
 }
