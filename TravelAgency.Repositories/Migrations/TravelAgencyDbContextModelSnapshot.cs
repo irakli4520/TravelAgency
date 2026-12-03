@@ -22,7 +22,7 @@ namespace TravelAgency.Repositories.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("TravelAgency.Entities.Cities", b =>
+            modelBuilder.Entity("TravelAgency.Entities.City", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -30,7 +30,7 @@ namespace TravelAgency.Repositories.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("City")
+                    b.Property<string>("CityName")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -45,25 +45,7 @@ namespace TravelAgency.Repositories.Migrations
                     b.ToTable("Cities");
                 });
 
-            modelBuilder.Entity("TravelAgency.Entities.CityTours", b =>
-                {
-                    b.Property<int>("CityId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("TourId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Duration")
-                        .HasColumnType("int");
-
-                    b.HasKey("CityId", "TourId");
-
-                    b.HasIndex("TourId");
-
-                    b.ToTable("CityTours");
-                });
-
-            modelBuilder.Entity("TravelAgency.Entities.Countries", b =>
+            modelBuilder.Entity("TravelAgency.Entities.Country", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -71,7 +53,7 @@ namespace TravelAgency.Repositories.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Country")
+                    b.Property<string>("CountryName")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -81,7 +63,7 @@ namespace TravelAgency.Repositories.Migrations
                     b.ToTable("Countries");
                 });
 
-            modelBuilder.Entity("TravelAgency.Entities.Hotels", b =>
+            modelBuilder.Entity("TravelAgency.Entities.Hotel", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -116,7 +98,56 @@ namespace TravelAgency.Repositories.Migrations
                     b.ToTable("Hotels");
                 });
 
-            modelBuilder.Entity("TravelAgency.Entities.Tourists", b =>
+            modelBuilder.Entity("TravelAgency.Entities.Tour", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("TotalPrice")
+                        .HasColumnType("money");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CityId");
+
+                    b.ToTable("Tours");
+                });
+
+            modelBuilder.Entity("TravelAgency.Entities.TourCity", b =>
+                {
+                    b.Property<int>("CityId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TourId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Duration")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TouristId")
+                        .HasColumnType("int");
+
+                    b.HasKey("CityId", "TourId");
+
+                    b.HasIndex("TourId");
+
+                    b.HasIndex("TouristId");
+
+                    b.ToTable("TourCities");
+                });
+
+            modelBuilder.Entity("TravelAgency.Entities.Tourist", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -156,46 +187,33 @@ namespace TravelAgency.Repositories.Migrations
                     b.ToTable("Tourists");
                 });
 
-            modelBuilder.Entity("TravelAgency.Entities.Tours", b =>
+            modelBuilder.Entity("TravelAgency.Entities.TouristTour", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
+                    b.Property<int>("TouristId")
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int?>("CitiesId")
+                    b.Property<int>("TourId")
                         .HasColumnType("int");
 
-                    b.Property<DateTime>("End")
+                    b.Property<DateTime>("BookingDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
-
-                    b.Property<DateTime>("Start")
+                    b.Property<DateTime>("EndTour")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal>("TotalPrice")
-                        .HasColumnType("money");
+                    b.Property<DateTime>("StartTour")
+                        .HasColumnType("datetime2");
 
-                    b.Property<int?>("TouristsId")
-                        .HasColumnType("int");
+                    b.HasKey("TouristId", "TourId");
 
-                    b.HasKey("Id");
+                    b.HasIndex("TourId");
 
-                    b.HasIndex("CitiesId");
-
-                    b.HasIndex("TouristsId");
-
-                    b.ToTable("Tours");
+                    b.ToTable("TouristTours");
                 });
 
-            modelBuilder.Entity("TravelAgency.Entities.Cities", b =>
+            modelBuilder.Entity("TravelAgency.Entities.City", b =>
                 {
-                    b.HasOne("TravelAgency.Entities.Countries", "Country")
+                    b.HasOne("TravelAgency.Entities.Country", "Country")
                         .WithMany("Cities")
                         .HasForeignKey("CountryId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -204,28 +222,9 @@ namespace TravelAgency.Repositories.Migrations
                     b.Navigation("Country");
                 });
 
-            modelBuilder.Entity("TravelAgency.Entities.CityTours", b =>
+            modelBuilder.Entity("TravelAgency.Entities.Hotel", b =>
                 {
-                    b.HasOne("TravelAgency.Entities.Cities", "City")
-                        .WithMany("CityTours")
-                        .HasForeignKey("CityId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("TravelAgency.Entities.Tours", "Tour")
-                        .WithMany("CityTours")
-                        .HasForeignKey("TourId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("City");
-
-                    b.Navigation("Tour");
-                });
-
-            modelBuilder.Entity("TravelAgency.Entities.Hotels", b =>
-                {
-                    b.HasOne("TravelAgency.Entities.Cities", "City")
+                    b.HasOne("TravelAgency.Entities.City", "City")
                         .WithMany("Hotels")
                         .HasForeignKey("CityId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -234,39 +233,81 @@ namespace TravelAgency.Repositories.Migrations
                     b.Navigation("City");
                 });
 
-            modelBuilder.Entity("TravelAgency.Entities.Tours", b =>
+            modelBuilder.Entity("TravelAgency.Entities.Tour", b =>
                 {
-                    b.HasOne("TravelAgency.Entities.Cities", null)
+                    b.HasOne("TravelAgency.Entities.City", null)
                         .WithMany("Tours")
-                        .HasForeignKey("CitiesId");
-
-                    b.HasOne("TravelAgency.Entities.Tourists", null)
-                        .WithMany("ToursVisited")
-                        .HasForeignKey("TouristsId");
+                        .HasForeignKey("CityId");
                 });
 
-            modelBuilder.Entity("TravelAgency.Entities.Cities", b =>
+            modelBuilder.Entity("TravelAgency.Entities.TourCity", b =>
                 {
-                    b.Navigation("CityTours");
+                    b.HasOne("TravelAgency.Entities.City", "City")
+                        .WithMany("TourCities")
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
+                    b.HasOne("TravelAgency.Entities.Tour", "Tour")
+                        .WithMany("TourCities")
+                        .HasForeignKey("TourId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TravelAgency.Entities.Tourist", null)
+                        .WithMany("TourCities")
+                        .HasForeignKey("TouristId");
+
+                    b.Navigation("City");
+
+                    b.Navigation("Tour");
+                });
+
+            modelBuilder.Entity("TravelAgency.Entities.TouristTour", b =>
+                {
+                    b.HasOne("TravelAgency.Entities.Tour", "Tour")
+                        .WithMany("TouristTours")
+                        .HasForeignKey("TourId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TravelAgency.Entities.Tourist", "Tourist")
+                        .WithMany("TouristTours")
+                        .HasForeignKey("TouristId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tour");
+
+                    b.Navigation("Tourist");
+                });
+
+            modelBuilder.Entity("TravelAgency.Entities.City", b =>
+                {
                     b.Navigation("Hotels");
+
+                    b.Navigation("TourCities");
 
                     b.Navigation("Tours");
                 });
 
-            modelBuilder.Entity("TravelAgency.Entities.Countries", b =>
+            modelBuilder.Entity("TravelAgency.Entities.Country", b =>
                 {
                     b.Navigation("Cities");
                 });
 
-            modelBuilder.Entity("TravelAgency.Entities.Tourists", b =>
+            modelBuilder.Entity("TravelAgency.Entities.Tour", b =>
                 {
-                    b.Navigation("ToursVisited");
+                    b.Navigation("TourCities");
+
+                    b.Navigation("TouristTours");
                 });
 
-            modelBuilder.Entity("TravelAgency.Entities.Tours", b =>
+            modelBuilder.Entity("TravelAgency.Entities.Tourist", b =>
                 {
-                    b.Navigation("CityTours");
+                    b.Navigation("TourCities");
+
+                    b.Navigation("TouristTours");
                 });
 #pragma warning restore 612, 618
         }

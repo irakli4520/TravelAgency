@@ -121,8 +121,6 @@ public class Program
         var tour = new Tour
         {
             Name = "Georgia Tour",
-            Start = new DateTime(2027, 6, 1),
-            End = new DateTime(2027, 6, 10),
             TotalPrice = 1200m
         };
 
@@ -131,14 +129,14 @@ public class Program
         db.SaveChanges();
 
         // CITY TOURS
-        db.CityTours.AddRange(
-            new CityTour
+        db.TourCities.AddRange(
+            new TourCity
             {
                 City = tbilisi,
                 Tour = tour,
                 Duration = 5
             },
-            new CityTour
+            new TourCity
             {
                 City = batumi,
                 Tour = tour,

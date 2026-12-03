@@ -8,5 +8,6 @@ public class Tourist
     public string LastName { get; set; } = null!;
     public DateTime BirthDate { get; set; }
     public string PhoneNumber { get; set; } = null!;
-    public ICollection<Tour>? ToursVisited { get; set; }
+    public ICollection<TourCity> TourCities { get; set; } = null!;
+    public ICollection<TouristTour> TouristTours { get; set; } = null!;
 }

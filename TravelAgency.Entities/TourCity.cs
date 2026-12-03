@@ -1,6 +1,6 @@
 namespace TravelAgency.Entities;
 
-public class CityTour
+public class TourCity
 {
     public int Duration { get; set; }
     public int CityId { get; set; }

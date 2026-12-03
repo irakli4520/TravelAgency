@@ -7,5 +7,5 @@ public class City
     public Country Country { get; set; } = null!;
     public ICollection<Hotel>? Hotels { get; set; }
     public ICollection<Tour>? Tours { get; set; }
-    public ICollection<CityTour> CityTours { get; set; } = null!;
+    public ICollection<TourCity> TourCities { get; set; } = null!;
 }
