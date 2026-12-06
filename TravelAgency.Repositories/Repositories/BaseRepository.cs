@@ -8,7 +8,7 @@ internal class BaseRepository<T> : IBaseRepository<T> where T : class
     protected readonly TravelAgencyDbContext Context;
     protected readonly DbSet<T> DbSet;
 
-    public BaseRepository(TravelAgencyDbContext context)
+    protected BaseRepository(TravelAgencyDbContext context)
     {
         Context = context ?? throw new ArgumentNullException(nameof(context));
         DbSet = context.Set<T>();
@@ -21,7 +21,7 @@ internal class BaseRepository<T> : IBaseRepository<T> where T : class
 
     public virtual IEnumerable<T> GetAll()
     {
-        return DbSet.ToList();
+        return DbSet.AsNoTracking().ToList();
     }
 
     public virtual void Add(T entity)
@@ -29,13 +29,11 @@ internal class BaseRepository<T> : IBaseRepository<T> where T : class
         ArgumentNullException.ThrowIfNull(entity);
 
         DbSet.Add(entity);
-        Context.SaveChanges();
     }
 
     public virtual void AddRange(IEnumerable<T> entities)
     {
         DbSet.AddRange(entities);
-        Context.SaveChanges();
     }
 
     public virtual void Update(T entity)
@@ -43,7 +41,6 @@ internal class BaseRepository<T> : IBaseRepository<T> where T : class
         ArgumentNullException.ThrowIfNull(entity);
         
         DbSet.Update(entity);
-        Context.SaveChanges();
     }
 
     public virtual void Delete(params object[] id)

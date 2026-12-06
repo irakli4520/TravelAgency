@@ -106,9 +106,6 @@ namespace TravelAgency.Repositories.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("CityId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -118,8 +115,6 @@ namespace TravelAgency.Repositories.Migrations
                         .HasColumnType("money");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("CityId");
 
                     b.ToTable("Tours");
                 });
@@ -233,13 +228,6 @@ namespace TravelAgency.Repositories.Migrations
                     b.Navigation("City");
                 });
 
-            modelBuilder.Entity("TravelAgency.Entities.Tour", b =>
-                {
-                    b.HasOne("TravelAgency.Entities.City", null)
-                        .WithMany("Tours")
-                        .HasForeignKey("CityId");
-                });
-
             modelBuilder.Entity("TravelAgency.Entities.TourCity", b =>
                 {
                     b.HasOne("TravelAgency.Entities.City", "City")
@@ -287,8 +275,6 @@ namespace TravelAgency.Repositories.Migrations
                     b.Navigation("Hotels");
 
                     b.Navigation("TourCities");
-
-                    b.Navigation("Tours");
                 });
 
             modelBuilder.Entity("TravelAgency.Entities.Country", b =>

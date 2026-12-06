@@ -1,4 +1,3 @@
-using System.Data;
 using TravelAgency.Repositories.Interfaces;
 
 namespace TravelAgency.Repositories;

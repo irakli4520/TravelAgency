@@ -47,103 +47,12 @@ public class Program
         //     .WithName("GetWeatherForecast");
         //
         // app.Run();
-        
-        using var db = new TravelAgencyDbContext();
-        
-        // COUNTRY
-        var country = new Country
-        {
-            CountryName = "Georgia"
-        };
 
-        db.Countries.Add(country);
-        db.SaveChanges();
-
-        // CITIES
-        var tbilisi = new City
-        {
-            CityName = "Tbilisi",
-            Country = country
-        };
-
-        var batumi = new City
-        {
-            CityName = "Batumi",
-            Country = country
-        };
-
-        db.Cities.AddRange(tbilisi, batumi);
-        db.SaveChanges();
-
-        // HOTELS
-        db.Hotels.AddRange(
-            new Hotel
-            {
-                Name = "Hilton Tbilisi",
-                City = tbilisi,
-                Stars = 5,
-                PricePerDay = 250m,
-                IsFoodIncluded = true,
-                ExtraOptions = "Pool, Wi-Fi"
-            },
-            new Hotel
-            {
-                Name = "Batumi Hotel",
-                City = batumi,
-                Stars = 4,
-                PricePerDay = 150m,
-                IsFoodIncluded = false,
-                ExtraOptions = "Wi-Fi"
-            }
-        );
-
-        // TOURISTS
-        db.Tourists.AddRange(
-            new Tourist
-            {
-                PersonalId = "12345678901",
-                FirstName = "John",
-                LastName = "Smith",
-                BirthDate = new DateTime(1995, 5, 10),
-                PhoneNumber = "+995555123456"
-            },
-            new Tourist
-            {
-                PersonalId = "98765432109",
-                FirstName = "Anna",
-                LastName = "Brown",
-                BirthDate = new DateTime(2000, 8, 15),
-                PhoneNumber = "+995555654321"
-            }
-        );
-
-        // TOURS
-        var tour = new Tour
-        {
-            Name = "Georgia Tour",
-            TotalPrice = 1200m
-        };
-
-        db.Tours.Add(tour);
-
-        db.SaveChanges();
-
-        // CITY TOURS
-        db.TourCities.AddRange(
-            new TourCity
-            {
-                City = tbilisi,
-                Tour = tour,
-                Duration = 5
-            },
-            new TourCity
-            {
-                City = batumi,
-                Tour = tour,
-                Duration = 5
-            }
-        );
-
-        db.SaveChanges();
+        var uof = UnitOfWorkFactory.Create(new TravelAgencyDbContext());
+        var country = new Country { CountryName = "Georgia" };
+        var city = new City { CityName = "Tbilisi", Country = country };
+        uof.CountryRepository.Add(country);
+        uof.CityRepository.Add(city);
+        uof.SaveChanges();
     }
 }

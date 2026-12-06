@@ -1,4 +1,3 @@
-using System.Data;
 using Microsoft.EntityFrameworkCore.Storage;
 using TravelAgency.Repositories.Interfaces;
 using TravelAgency.Repositories.Repositories;
@@ -98,8 +97,8 @@ internal class UnitOfWork : IUnitOfWork
         {
             _transaction?.Dispose();
             _dbContext.Dispose();
-
         }
+        
         _disposed = true;
     }
 

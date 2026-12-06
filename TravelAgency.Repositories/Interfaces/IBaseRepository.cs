@@ -1,6 +1,6 @@
 namespace TravelAgency.Repositories.Interfaces;
 
-public interface IBaseRepository<T> 
+public interface IBaseRepository<T>
 {
     public T? GetById(params object[] id);
     public IEnumerable<T> GetAll();
