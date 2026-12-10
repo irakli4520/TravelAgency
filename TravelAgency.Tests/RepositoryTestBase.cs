@@ -15,7 +15,6 @@ public class RepositoryTestBase
     {
         DbContext = new TravelAgencyDbContext();
         UnitOfWork = UnitOfWorkFactory.Create(DbContext);
-        //_connection.Open();
     }
 
     [TearDown]

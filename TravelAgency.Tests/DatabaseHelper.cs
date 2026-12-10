@@ -98,7 +98,7 @@ public static class DatabaseHelper
             new TourCity
             {
                 Tour = italyTour,
-                City = rome,
+                City = paris,
                 Duration = 5
             },
             new TourCity
@@ -149,8 +149,8 @@ public static class DatabaseHelper
         dbContext.TouristTours.AddRange(
             new TouristTour
             {
-                Tourist = tourist1,
-                Tour = italyTour,
+                Tourist = tourist3,
+                Tour = franceTour,
                 BookingDate = new DateTime(2026, 1, 10),
                 StartTour = new DateTime(2026, 2, 1),
                 EndTour = new DateTime(2026, 2, 6)
