@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using TravelAgency.Repositories;
 using TravelAgency.Repositories.Interfaces;
 using TravelAgency.Configuration;
@@ -13,8 +13,8 @@ public class RepositoryTestBase
     [SetUp]
     public void Setup()
     {
-        DbContext = new TravelAgencyDbContext();
-        UnitOfWork = UnitOfWorkFactory.Create(DbContext);
+        DbContext = new TravelAgencyDbContext(GetDbOptions());
+        UnitOfWork = UnitOfWorkFactory.Create(ConfigurationManager.Configuration["ConnectionStrings:TravelAgencyTests"]!);
     }
 
     [TearDown]
@@ -28,7 +28,8 @@ public class RepositoryTestBase
     [OneTimeSetUp]
     public void OneTimeSetUp()
     {
-        using var context = new TravelAgencyDbContext();
+        using var context = new TravelAgencyDbContext(GetDbOptions());
+        context.Database.EnsureCreated();
         DatabaseHelper.ClearDatabase(context);
         DatabaseHelper.SeedDatabase(context);
     }
@@ -36,7 +37,10 @@ public class RepositoryTestBase
     [OneTimeTearDown]
     public void OneTimeTearDown()
     {
-        using var context = new TravelAgencyDbContext();
+        using var context = new TravelAgencyDbContext(GetDbOptions());
         DatabaseHelper.ClearDatabase(context);
     }
+
+    private DbContextOptions<TravelAgencyDbContext> GetDbOptions() => new DbContextOptionsBuilder<TravelAgencyDbContext>()
+        .UseSqlServer(ConfigurationManager.Configuration["ConnectionStrings:TravelAgencyTests"]).Options;
 }

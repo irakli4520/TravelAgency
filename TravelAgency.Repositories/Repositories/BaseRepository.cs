@@ -16,7 +16,7 @@ internal class BaseRepository<T> : IBaseRepository<T> where T : class
 
     public virtual T? GetById(params object[] id)
     {
-        return DbSet.Find(id) ?? throw new KeyNotFoundException($"{nameof(T)} with {id} id not found");
+        return DbSet.Find(id) ?? throw new KeyNotFoundException($"{nameof(T)} with {string.Join(", ", id)} id not found");
     }
 
     public virtual IEnumerable<T> GetAll()

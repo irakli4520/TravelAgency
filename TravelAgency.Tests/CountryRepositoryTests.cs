@@ -1,4 +1,5 @@
-﻿using TravelAgency.Entities;
+﻿using Microsoft.EntityFrameworkCore;
+using TravelAgency.Entities;
 namespace TravelAgency.Tests;
 
 [TestFixture]
@@ -128,15 +129,17 @@ public class CountryRepositoryTests : RepositoryTestBase
         // Arrange
         var country = DbContext.Countries.First();
         var countryId = country.Id;
-
+    
         // Act
         UnitOfWork.CountryRepository.Delete(countryId);
         UnitOfWork.SaveChanges();
-
+    
         // Assert
-        var actual = DbContext.Countries.Find(countryId);
-
+        var actual = DbContext.Countries.Find(countryId); //todo!!! local changetracker?? from memory?
+    
         Assert.That(actual, Is.Null);
+        // Assert.Throws<KeyNotFoundException>(() =>
+        //     UnitOfWork.CountryRepository.GetById(countryId));
     }
 
     [Test]

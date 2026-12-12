@@ -1,5 +1,6 @@
 using TravelAgency.Entities;
 using TravelAgency.Repositories;
+using ConfigurationManager = TravelAgency.Configuration.ConfigurationManager;
 
 namespace TravelAgency.App;
 
@@ -48,7 +49,7 @@ public class Program
         //
         // app.Run();
 
-        var uof = UnitOfWorkFactory.Create(new TravelAgencyDbContext());
+        var uof = UnitOfWorkFactory.Create(ConfigurationManager.Configuration["ConnectionStrings:TravelAgency"]!);
         var country = new Country { CountryName = "Georgia" };
         var city = new City { CityName = "Tbilisi", Country = country };
         uof.CountryRepository.Add(country);
