@@ -8,6 +8,6 @@ public class CountryConfig : IEntityTypeConfiguration<Country>
 {
     public void Configure(EntityTypeBuilder<Country> builder)
     {
-        builder.Property(c => c.CountryName).HasMaxLength(100);
+        builder.Property(c => c.Name).HasMaxLength(100);
     }
 }

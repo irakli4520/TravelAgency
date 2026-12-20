@@ -11,12 +11,12 @@ public class TourRepositoryTests : RepositoryTestBase
         var expected = DbContext.Tours.First();
 
         // Act
-        var actual = UnitOfWork.TourRepository.GetById(expected.Id);
+        var actual = UnitOfWork.TourRepository.GetById(expected.TourId);
 
         // Assert
         Assert.That(actual, Is.Not.Null);
-        Assert.That(actual.Id, Is.EqualTo(expected.Id));
-        Assert.That(actual.Name, Is.EqualTo(expected.Name));
+        Assert.That(actual.TourId, Is.EqualTo(expected.TourId));
+        Assert.That(actual.TourName, Is.EqualTo(expected.TourName));
     }
 
     [Test]
@@ -49,7 +49,7 @@ public class TourRepositoryTests : RepositoryTestBase
         // Arrange
         var tour = new Tour
         {
-            Name = "Test",
+            TourName = "Test",
             TotalPrice = 100
         };
 
@@ -59,10 +59,10 @@ public class TourRepositoryTests : RepositoryTestBase
 
         // Assert
         var actual = DbContext.Tours
-            .FirstOrDefault(c => c.Name == "Test");
+            .FirstOrDefault(c => c.TourName == "Test");
 
         Assert.That(actual, Is.Not.Null);
-        Assert.That(actual.Name, Is.EqualTo("Test"));
+        Assert.That(actual.TourName, Is.EqualTo("Test"));
     }
 
     [Test]
@@ -79,8 +79,8 @@ public class TourRepositoryTests : RepositoryTestBase
         // Arrange
         var tours = new List<Tour>
         {
-            new() { Name = "Test1", TotalPrice = 100 },
-            new() { Name = "Test2", TotalPrice = 100 }
+            new() { TourName = "Test1", TotalPrice = 100 },
+            new() { TourName = "Test2", TotalPrice = 100 }
         };
 
         // Act
@@ -90,8 +90,8 @@ public class TourRepositoryTests : RepositoryTestBase
         // Assert
         Assert.That(
             DbContext.Tours.Count(c =>
-                c.Name == "Test1" ||
-                c.Name == "Test2"),
+                c.TourName == "Test1" ||
+                c.TourName == "Test2"),
             Is.EqualTo(2));
     }
 
@@ -103,16 +103,16 @@ public class TourRepositoryTests : RepositoryTestBase
         const string updatedName = "Updated Tour";
 
         // Act
-        tour.Name = updatedName;
+        tour.TourName = updatedName;
 
         UnitOfWork.TourRepository.Update(tour);
         UnitOfWork.SaveChanges();
 
         // Assert
-        var actual = DbContext.Tours.Find(tour.Id);
+        var actual = DbContext.Tours.Find(tour.TourId);
 
         Assert.That(actual, Is.Not.Null);
-        Assert.That(actual.Name, Is.EqualTo(updatedName));
+        Assert.That(actual.TourName, Is.EqualTo(updatedName));
     }
 
     [Test]

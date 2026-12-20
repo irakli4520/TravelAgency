@@ -49,11 +49,11 @@ public class Program
         //
         // app.Run();
 
-        var uof = UnitOfWorkFactory.Create(ConfigurationManager.Configuration["ConnectionStrings:TravelAgency"]!);
-        var country = new Country { CountryName = "Georgia" };
-        var city = new City { CityName = "Tbilisi", Country = country };
-        uof.CountryRepository.Add(country);
-        uof.CityRepository.Add(city);
-        uof.SaveChanges();
+        // var uof = UnitOfWorkFactory.Create(ConfigurationManager.Configuration["ConnectionStrings:TravelAgency"]!);
+        // var country = new Country { CountryName = "Georgia" };
+        // var city = new City { CityName = "Tbilisi", Country = country };
+        // uof.CountryRepository.Add(country);
+        // uof.CityRepository.Add(city);
+        // uof.SaveChanges();
     }
 }

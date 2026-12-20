@@ -17,6 +17,8 @@ public class TravelAgencyDbContext : DbContext
     public DbSet<Tour> Tours { get; set; } = null!;
     public DbSet<TourCity> TourCities { get; set; } = null!;
     public DbSet<TouristTour> TouristTours { get; set; } = null!;
+    public DbSet<HotelExtraService> HotelExtraServices { get; set; } = null!;
+    public DbSet<ExtraService> ExtraServices { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {  

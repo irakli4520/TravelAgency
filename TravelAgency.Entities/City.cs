@@ -1,11 +1,15 @@
+using TravelAgency.Entities.Interfaces;
+
 namespace TravelAgency.Entities;
 
-public class City
+public class City : ISoftDeletable
 {
     public int Id { get; set; }
-    public string CityName { get; set; } = null!;
+    public string Name { get; set; } = null!;
     public int CountryId { get; set; }
     public Country Country { get; set; } = null!;
     public ICollection<Hotel>? Hotels { get; set;}
     public ICollection<TourCity>? TourCities { get; set; }
+    public DateTime? UpdateDate { get; set; }
+    public bool IsActive { get; set; }
 }

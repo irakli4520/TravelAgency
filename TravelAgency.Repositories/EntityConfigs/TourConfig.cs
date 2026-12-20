@@ -8,7 +8,7 @@ public class TourConfig : IEntityTypeConfiguration<Tour>
 {
     public void Configure(EntityTypeBuilder<Tour> builder)
     {
-        builder.Property(t => t.Name).HasMaxLength(100);
+        builder.Property(t => t.TourName).HasMaxLength(100);
 
         builder.Property(t => t.TotalPrice).HasColumnType("money");
     }

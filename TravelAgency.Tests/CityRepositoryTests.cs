@@ -17,7 +17,7 @@ public class CityRepositoryTests : RepositoryTestBase
         // Assert
         Assert.That(actual, Is.Not.Null);
         Assert.That(actual.Id, Is.EqualTo(expected.Id));
-        Assert.That(actual.CityName, Is.EqualTo(expected.CityName));
+        Assert.That(actual.Name, Is.EqualTo(expected.Name));
     }
 
     [Test]
@@ -51,7 +51,7 @@ public class CityRepositoryTests : RepositoryTestBase
         var city = new City
         {
             CountryId = 1,
-            CityName = "TestCity"
+            Name = "TestCity"
         };
 
         // Act
@@ -60,10 +60,10 @@ public class CityRepositoryTests : RepositoryTestBase
 
         // Assert
         var actual = DbContext.Cities
-            .FirstOrDefault(c => c.CityName == "TestCity");
+            .FirstOrDefault(c => c.Name == "TestCity");
 
         Assert.That(actual, Is.Not.Null);
-        Assert.That(actual.CityName, Is.EqualTo("TestCity"));
+        Assert.That(actual.Name, Is.EqualTo("TestCity"));
     }
 
     [Test]
@@ -80,8 +80,8 @@ public class CityRepositoryTests : RepositoryTestBase
         // Arrange
         var cities = new List<City>
         {
-            new() { CountryId = 1, CityName = "TestCity1" },
-            new() { CountryId = 1, CityName = "TestCity2" }
+            new() { CountryId = 1, Name = "TestCity1" },
+            new() { CountryId = 1, Name = "TestCity2" }
         };
 
         // Act
@@ -91,8 +91,8 @@ public class CityRepositoryTests : RepositoryTestBase
         // Assert
         Assert.That(
             DbContext.Cities.Count(c =>
-                c.CityName == "TestCity1" ||
-                c.CityName == "TestCity2"),
+                c.Name == "TestCity1" ||
+                c.Name == "TestCity2"),
             Is.EqualTo(2));
     }
 
@@ -104,7 +104,7 @@ public class CityRepositoryTests : RepositoryTestBase
         const string updatedName = "Updated City";
 
         // Act
-        city.CityName = updatedName;
+        city.Name = updatedName;
 
         UnitOfWork.CityRepository.Update(city);
         UnitOfWork.SaveChanges();
@@ -113,7 +113,7 @@ public class CityRepositoryTests : RepositoryTestBase
         var actual = DbContext.Cities.Find(city.Id);
 
         Assert.That(actual, Is.Not.Null);
-        Assert.That(actual.CityName, Is.EqualTo(updatedName));
+        Assert.That(actual.Name, Is.EqualTo(updatedName));
     }
 
     [Test]

@@ -4,39 +4,48 @@ using TravelAgency.Repositories.Repositories;
 
 namespace TravelAgency.Repositories;
 
-internal class UnitOfWork : IUnitOfWork
+internal sealed class UnitOfWork : IUnitOfWork
 {
-    private readonly TravelAgencyDbContext _dbContext;
+    private readonly TravelAgencyDbContext _dbContext ;
     private IDbContextTransaction? _transaction;
     private bool _disposed = false;
-    
-    private readonly Lazy<CityRepository> _cityRepository;
-    private readonly Lazy<CountryRepository> _countryRepository;
-    private readonly Lazy<HotelRepository> _hotelRepository;
-    private readonly Lazy<TourCityRepository> _tourCityRepository;
-    private readonly Lazy<TouristRepository> _touristRepository;
-    private readonly Lazy<TouristTourRepository> _touristTourRepository;
-    private readonly Lazy<TourRepository> _tourRepository;
-    
-    public UnitOfWork(TravelAgencyDbContext dbContext)
+
+    private readonly Lazy<ICityRepository> _cityRepository;
+    private readonly Lazy<ICountryRepository> _countryRepository;
+    private readonly Lazy<IHotelRepository> _hotelRepository;
+    private readonly Lazy<ITourRepository> _tourRepository;
+    private readonly Lazy<ITourCityRepository> _tourCityRepository;
+    private readonly Lazy<ITouristRepository> _touristRepository;
+    private readonly Lazy<ITouristTourRepository> _touristTourRepository;
+    private readonly Lazy<IExtraServiceRepository> _extraServiceRepository;
+    private readonly Lazy<IHotelExtraServiceRepository> _hotelExtraServiceRepository;
+   
+
+    public UnitOfWork(TravelAgencyDbContext context)
     {
-        _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
-        _cityRepository = new Lazy<CityRepository>(() => new CityRepository(dbContext));
-        _countryRepository = new Lazy<CountryRepository>(() => new CountryRepository(dbContext));
-        _hotelRepository = new Lazy<HotelRepository>(() => new HotelRepository(dbContext));
-        _tourCityRepository = new Lazy<TourCityRepository>(() => new TourCityRepository(dbContext));
-        _touristRepository = new Lazy<TouristRepository>(() => new TouristRepository(dbContext));
-        _touristTourRepository = new Lazy<TouristTourRepository>(() => new TouristTourRepository(dbContext));
-        _tourRepository = new Lazy<TourRepository>(()=> new TourRepository(dbContext));
+        _dbContext = context ?? throw new ArgumentNullException(nameof(context));
+        _cityRepository = new Lazy<ICityRepository>(() => new CityRepository(_dbContext));
+        _countryRepository = new Lazy<ICountryRepository>(() => new CountryRepository(_dbContext));
+        _hotelRepository = new Lazy<IHotelRepository>(() => new HotelRepository(_dbContext));
+        _tourRepository = new Lazy<ITourRepository>(() => new TourRepository(_dbContext));
+        _tourCityRepository = new Lazy<ITourCityRepository>(() => new TourCityRepository(_dbContext));
+        _touristRepository = new Lazy<ITouristRepository>(() => new TouristRepository(_dbContext));
+        _touristTourRepository = new Lazy<ITouristTourRepository>(() => new TouristTourRepository(_dbContext));
+        _extraServiceRepository = new Lazy<IExtraServiceRepository>(() => new ExtraServiceRepository(_dbContext));
+        _hotelExtraServiceRepository = new Lazy<IHotelExtraServiceRepository>(() => new HotelExtraServiceRepository(_dbContext));
+        
     }
-    
+
     public ICityRepository CityRepository => GetRepository(_cityRepository);
     public ICountryRepository CountryRepository => GetRepository(_countryRepository);
     public IHotelRepository HotelRepository => GetRepository(_hotelRepository);
+    public ITourRepository TourRepository => GetRepository(_tourRepository);
     public ITourCityRepository TourCityRepository => GetRepository(_tourCityRepository);
     public ITouristRepository TouristRepository => GetRepository(_touristRepository);
     public ITouristTourRepository TouristTourRepository => GetRepository(_touristTourRepository);
-    public ITourRepository TourRepository => GetRepository(_tourRepository);
+    public IExtraServiceRepository ExtraServiceRepository => GetRepository(_extraServiceRepository);
+    public IHotelExtraServiceRepository HotelExtraServiceRepository => GetRepository(_hotelExtraServiceRepository);
+    
 
     public int SaveChanges()
     {
@@ -47,21 +56,17 @@ internal class UnitOfWork : IUnitOfWork
     public void BeginTransaction()
     {
         ThrowIfDisposed();
+        if (_transaction != null)
+            throw new InvalidOperationException("Transaction already started.");
 
         _transaction = _dbContext.Database.BeginTransaction();
     }
-
+    
     public void Commit() => 
         HandleTransaction(() => _transaction?.Commit());
 
     public void Rollback() =>
         HandleTransaction(() => _transaction?.Rollback());
-    
-    private T GetRepository<T>(Lazy<T> repository) where T : class
-    {
-        ThrowIfDisposed();
-        return repository.Value;
-    }
 
     private void HandleTransaction(Action action)
     {
@@ -80,8 +85,12 @@ internal class UnitOfWork : IUnitOfWork
         }
     }
     
-    #region Disposeable methods and destructor
-
+    private T GetRepository<T>(Lazy<T> repository) where T : class
+    {
+        ThrowIfDisposed();
+        return repository.Value;
+    }
+    
     public void Dispose()
     {
         Dispose(true);
@@ -95,10 +104,18 @@ internal class UnitOfWork : IUnitOfWork
 
         if (disposing)
         {
+            DisposeIfCreated(_cityRepository);
+            DisposeIfCreated(_countryRepository);
+            DisposeIfCreated(_hotelRepository);
+            DisposeIfCreated(_tourCityRepository);
+            DisposeIfCreated(_touristRepository);
+            DisposeIfCreated(_touristTourRepository);
+            DisposeIfCreated(_tourRepository);
+            DisposeIfCreated(_extraServiceRepository);
+            DisposeIfCreated(_hotelExtraServiceRepository);
             _transaction?.Dispose();
-            _dbContext.Dispose();
+
         }
-        
         _disposed = true;
     }
 
@@ -107,11 +124,16 @@ internal class UnitOfWork : IUnitOfWork
         if (_disposed)
             throw new ObjectDisposedException(nameof(UnitOfWork));
     }
+    
+    private static void DisposeIfCreated<T>(Lazy<T> repository) where T : class, IDisposable
+    {
+        if (repository.IsValueCreated)
+            repository.Value.Dispose();
+    }
 
     ~UnitOfWork()
     {
         Dispose(false);
     }
-
-    #endregion
+    
 }

@@ -17,7 +17,7 @@ public class CountryRepositoryTests : RepositoryTestBase
         // Assert
         Assert.That(actual, Is.Not.Null);
         Assert.That(actual.Id, Is.EqualTo(expected.Id));
-        Assert.That(actual.CountryName, Is.EqualTo(expected.CountryName));
+        Assert.That(actual.Name, Is.EqualTo(expected.Name));
     }
 
     [Test]
@@ -50,7 +50,7 @@ public class CountryRepositoryTests : RepositoryTestBase
         // Arrange
         var country = new Country
         {
-            CountryName = "Germany"
+            Name = "Germany"
         };
 
         // Act
@@ -59,10 +59,10 @@ public class CountryRepositoryTests : RepositoryTestBase
 
         // Assert
         var actual = DbContext.Countries
-            .FirstOrDefault(c => c.CountryName == "Germany");
+            .FirstOrDefault(c => c.Name == "Germany");
 
         Assert.That(actual, Is.Not.Null);
-        Assert.That(actual.CountryName, Is.EqualTo("Germany"));
+        Assert.That(actual.Name, Is.EqualTo("Germany"));
     }
 
     [Test]
@@ -79,8 +79,8 @@ public class CountryRepositoryTests : RepositoryTestBase
         // Arrange
         var countries = new List<Country>
         {
-            new() { CountryName = "TestCountry1" },
-            new() { CountryName = "TestCountry2" }
+            new() { Name = "TestCountry1" },
+            new() { Name = "TestCountry2" }
         };
 
         // Act
@@ -90,8 +90,8 @@ public class CountryRepositoryTests : RepositoryTestBase
         // Assert
         Assert.That(
             DbContext.Countries.Count(c =>
-                c.CountryName == "TestCountry1" ||
-                c.CountryName == "TestCountry2"),
+                c.Name == "TestCountry1" ||
+                c.Name == "TestCountry2"),
             Is.EqualTo(2));
     }
 
@@ -103,7 +103,7 @@ public class CountryRepositoryTests : RepositoryTestBase
         const string updatedName = "Updated Country";
 
         // Act
-        country.CountryName = updatedName;
+        country.Name = updatedName;
 
         UnitOfWork.CountryRepository.Update(country);
         UnitOfWork.SaveChanges();
@@ -112,7 +112,7 @@ public class CountryRepositoryTests : RepositoryTestBase
         var actual = DbContext.Countries.Find(country.Id);
 
         Assert.That(actual, Is.Not.Null);
-        Assert.That(actual.CountryName, Is.EqualTo(updatedName));
+        Assert.That(actual.Name, Is.EqualTo(updatedName));
     }
 
     [Test]
@@ -124,22 +124,21 @@ public class CountryRepositoryTests : RepositoryTestBase
     }
 
     [Test]
-    public void Delete_ExistingCountry_DeletesCountry()
+    public void Delete_DeletesCountry()
     {
         // Arrange
-        var country = DbContext.Countries.First();
-        var countryId = country.Id;
-    
+        var expected = DbContext.Countries.First();
+        var countryId = expected.Id;
+
         // Act
         UnitOfWork.CountryRepository.Delete(countryId);
         UnitOfWork.SaveChanges();
-    
+
         // Assert
-        var actual = DbContext.Countries.Find(countryId); //todo!!! local changetracker?? from memory?
-    
-        Assert.That(actual, Is.Null);
-        // Assert.Throws<KeyNotFoundException>(() =>
-        //     UnitOfWork.CountryRepository.GetById(countryId));
+        var actual = DbContext.Countries.AsNoTracking()
+            .First(c => c.Id == countryId);
+
+        Assert.That(actual.IsActive, Is.False);
     }
 
     [Test]
