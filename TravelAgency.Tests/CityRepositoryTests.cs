@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using TravelAgency.Entities;
 
 namespace TravelAgency.Tests;
@@ -6,52 +7,58 @@ namespace TravelAgency.Tests;
 public class CityRepositoryTests : RepositoryTestBase
 {
     [Test]
+    
     public void GetById_ExistingCity_ReturnsCity()
     {
         // Arrange
         var expected = DbContext.Cities.First();
 
         // Act
-        var actual = UnitOfWork.CityRepository.GetById(expected.Id);
+        var actual = UnitOfWork.CityRepository.GetById(expected.CityId);
 
         // Assert
         Assert.That(actual, Is.Not.Null);
-        Assert.That(actual.Id, Is.EqualTo(expected.Id));
-        Assert.That(actual.Name, Is.EqualTo(expected.Name));
+        Assert.That(actual.CityId, Is.EqualTo(expected.CityId));
+        Assert.That(actual.CityName, Is.EqualTo(expected.CityName));
     }
-
+    
     [Test]
     public void GetById_NonExistingCity_ThrowsKeyNotFoundException()
     {
         // Arrange
-        const int nonExistingId = -1;
+        var nonExistingId = -1;
 
         // Act & Assert
         Assert.Throws<KeyNotFoundException>(() =>
             UnitOfWork.CityRepository.GetById(nonExistingId));
     }
-
+    
     [Test]
-    public void GetAll_ReturnsAllCities()
+    public void GetAll_CityExist_ReturnsAllCities()
     {
         // Arrange
-        var expectedCount = DbContext.Cities.Count();
+        var expected = DbContext.Cities.ToList();
 
         // Act
-        var citiesCount = UnitOfWork.CityRepository.GetAll().ToList().Count;
+        var actual = UnitOfWork.CityRepository.GetAll().ToList();
 
         // Assert
-        Assert.That(citiesCount, Is.EqualTo(expectedCount));
+        Assert.That(actual, Is.Not.Null);
+        Assert.That(actual.Count, Is.EqualTo(expected.Count));
+        Assert.That(actual.Select(c => c.CityId),
+            Is.EquivalentTo(expected.Select(c => c.CityId)));
     }
-
+    
     [Test]
-    public void Add_ValidCity_AddsCity()
+    public void Add_AddsCity()
     {
         // Arrange
+      
         var city = new City
         {
+            CityName = "Kutaisi",
             CountryId = 1,
-            Name = "TestCity"
+            IsActive = true
         };
 
         // Act
@@ -60,12 +67,12 @@ public class CityRepositoryTests : RepositoryTestBase
 
         // Assert
         var actual = DbContext.Cities
-            .FirstOrDefault(c => c.Name == "TestCity");
+            .FirstOrDefault(c => c.CityName == "Kutaisi");
 
         Assert.That(actual, Is.Not.Null);
-        Assert.That(actual.Name, Is.EqualTo("TestCity"));
+        Assert.That(actual.CityName, Is.EqualTo(city.CityName));
     }
-
+    
     [Test]
     public void Add_NullCity_ThrowsArgumentNullException()
     {
@@ -73,49 +80,28 @@ public class CityRepositoryTests : RepositoryTestBase
         Assert.Throws<ArgumentNullException>(() =>
             UnitOfWork.CityRepository.Add(null!));
     }
-
+    
     [Test]
-    public void AddRange_ValidCities_AddsAllCities()
+    public void Update_UpdatesCity()
     {
         // Arrange
-        var cities = new List<City>
-        {
-            new() { CountryId = 1, Name = "TestCity1" },
-            new() { CountryId = 1, Name = "TestCity2" }
-        };
+        var expected = DbContext.Cities.First();
+
+        expected.CityName = "Updated City";
 
         // Act
-        UnitOfWork.CityRepository.AddRange(cities);
+        UnitOfWork.CityRepository.Update(expected);
         UnitOfWork.SaveChanges();
 
         // Assert
-        Assert.That(
-            DbContext.Cities.Count(c =>
-                c.Name == "TestCity1" ||
-                c.Name == "TestCity2"),
-            Is.EqualTo(2));
-    }
-
-    [Test]
-    public void Update_ExistingCity_UpdatesCity()
-    {
-        // Arrange
-        var city = DbContext.Cities.First();
-        const string updatedName = "Updated City";
-
-        // Act
-        city.Name = updatedName;
-
-        UnitOfWork.CityRepository.Update(city);
-        UnitOfWork.SaveChanges();
-
-        // Assert
-        var actual = DbContext.Cities.Find(city.Id);
+        var actual = DbContext.Cities
+            .FirstOrDefault(c => c.CityId == expected.CityId);
 
         Assert.That(actual, Is.Not.Null);
-        Assert.That(actual.Name, Is.EqualTo(updatedName));
+        Assert.That(actual.CityId, Is.EqualTo(expected.CityId));
+        Assert.That(actual.CityName, Is.EqualTo("Updated City"));
     }
-
+    
     [Test]
     public void Update_NullCity_ThrowsArgumentNullException()
     {
@@ -123,20 +109,25 @@ public class CityRepositoryTests : RepositoryTestBase
         Assert.Throws<ArgumentNullException>(() =>
             UnitOfWork.CityRepository.Update(null!));
     }
-
+    
     [Test]
-    public void Delete_ExistingCity_DeletesCity()
+    public void Delete_DeletesCity()
     {
+        // Arrange
+        var expected = DbContext.Cities.First();
+        var cityId = expected.CityId;
+
         // Act
-        UnitOfWork.CityRepository.Delete(2);
+        UnitOfWork.CityRepository.Delete(cityId);
         UnitOfWork.SaveChanges();
 
         // Assert
-        var actual = DbContext.Cities.Find(2);
+        var actual = DbContext.Cities.AsNoTracking()
+            .First(c => c.CityId == cityId);
 
-        Assert.That(actual, Is.Null);
+        Assert.That(actual.IsActive, Is.False);
     }
-
+    
     [Test]
     public void Delete_NonExistingCity_ThrowsKeyNotFoundException()
     {

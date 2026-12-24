@@ -8,7 +8,7 @@ public class HotelConfig : IEntityTypeConfiguration<Hotel>
 {
     public void Configure(EntityTypeBuilder<Hotel> builder)
     {
-        builder.Property(h => h.Name).HasMaxLength(100);
+        builder.Property(h => h.HotelName).HasMaxLength(100);
 
         builder.Property(h => h.PricePerDay).HasColumnType("money");
     }

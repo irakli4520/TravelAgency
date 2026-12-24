@@ -9,6 +9,8 @@ public interface IUnitOfWork : IDisposable
     ITouristRepository TouristRepository { get; }
     ITouristTourRepository TouristTourRepository { get; }
     ITourRepository TourRepository { get; }
+    IExtraServiceRepository ExtraServiceRepository { get; }
+    IHotelExtraServiceRepository HotelExtraServiceRepository { get; }
 
     int SaveChanges();
     void BeginTransaction();

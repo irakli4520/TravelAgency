@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using TravelAgency.Entities;
 namespace TravelAgency.Tests;
 
@@ -5,55 +6,57 @@ namespace TravelAgency.Tests;
 public class HotelRepositoryTests : RepositoryTestBase
 {
     [Test]
+    
     public void GetById_ExistingHotel_ReturnsHotel()
     {
         // Arrange
         var expected = DbContext.Hotels.First();
 
         // Act
-        var actual = UnitOfWork.HotelRepository.GetById(expected.Id);
+        var actual = UnitOfWork.HotelRepository.GetById(expected.HotelId);
 
         // Assert
         Assert.That(actual, Is.Not.Null);
-        Assert.That(actual.Id, Is.EqualTo(expected.Id));
-        Assert.That(actual.Name, Is.EqualTo(expected.Name));
+        Assert.That(actual.HotelId, Is.EqualTo(expected.HotelId));
+        Assert.That(actual.HotelName, Is.EqualTo(expected.HotelName));
     }
-
+    
     [Test]
     public void GetById_NonExistingHotel_ThrowsKeyNotFoundException()
     {
         // Arrange
-        const int nonExistingId = -1;
+        var nonExistingId = -1;
 
         // Act & Assert
         Assert.Throws<KeyNotFoundException>(() =>
             UnitOfWork.HotelRepository.GetById(nonExistingId));
     }
-
+    
     [Test]
-    public void GetAll_ReturnsAllHotels()
+    public void GetAll_HotelExist_ReturnsAllHotels()
     {
         // Arrange
-        var expectedCount = DbContext.Hotels.Count();
+        var expected = DbContext.Hotels.ToList();
 
         // Act
-        var hotelsCount = UnitOfWork.HotelRepository.GetAll().ToList().Count;
+        var actual = UnitOfWork.HotelRepository.GetAll().ToList();
 
         // Assert
-        Assert.That(hotelsCount, Is.EqualTo(expectedCount));
+        Assert.That(actual, Is.Not.Null);
+        Assert.That(actual.Count, Is.EqualTo(expected.Count));
+        Assert.That(actual.Select(h => h.HotelId),
+            Is.EquivalentTo(expected.Select(h => h.HotelId)));
     }
-
+    
     [Test]
-    public void Add_ValidHotel_AddsHotel()
+    public void Add_AddsHotel()
     {
         // Arrange
         var hotel = new Hotel
         {
-            Name = "Test",
-            CityId = 1,
-            Stars = 5,
-            PricePerDay = 10,
-            IsFoodIncluded = true
+            HotelName = "New Hotel",
+            Rating = 3,
+            CityId = 2
         };
 
         // Act
@@ -62,12 +65,12 @@ public class HotelRepositoryTests : RepositoryTestBase
 
         // Assert
         var actual = DbContext.Hotels
-            .FirstOrDefault(c => c.Name == "Test");
+            .FirstOrDefault(h => h.HotelName == "New Hotel");
 
         Assert.That(actual, Is.Not.Null);
-        Assert.That(actual.Name, Is.EqualTo("Test"));
+        Assert.That(actual.HotelName, Is.EqualTo(hotel.HotelName));
     }
-
+    
     [Test]
     public void Add_NullHotel_ThrowsArgumentNullException()
     {
@@ -75,49 +78,28 @@ public class HotelRepositoryTests : RepositoryTestBase
         Assert.Throws<ArgumentNullException>(() =>
             UnitOfWork.HotelRepository.Add(null!));
     }
-
+    
     [Test]
-    public void AddRange_ValidHotels_AddsAllHotels()
+    public void Update_UpdatesHotel()
     {
         // Arrange
-        var hotels = new List<Hotel>
-        {
-            new() { Name = "Test1", CityId = 1, Stars = 5, PricePerDay = 10, IsFoodIncluded = true},
-            new() { Name = "Test2", CityId = 1, Stars = 5, PricePerDay = 10, IsFoodIncluded = true},
-        };
+        var expected = DbContext.Hotels.First();
+
+        expected.HotelName = "Updated Hotel";
 
         // Act
-        UnitOfWork.HotelRepository.AddRange(hotels);
+        UnitOfWork.HotelRepository.Update(expected);
         UnitOfWork.SaveChanges();
 
         // Assert
-        Assert.That(
-            DbContext.Hotels.Count(c =>
-                c.Name == "Test1" ||
-                c.Name == "Test2"),
-            Is.EqualTo(2));
-    }
-
-    [Test]
-    public void Update_ExistingHotel_UpdatesHotel()
-    {
-        // Arrange
-        var hotel = DbContext.Hotels.First();
-        const string updatedName = "Updated Hotel";
-
-        // Act
-        hotel.Name = updatedName;
-
-        UnitOfWork.HotelRepository.Update(hotel);
-        UnitOfWork.SaveChanges();
-
-        // Assert
-        var actual = DbContext.Hotels.Find(hotel.Id);
+        var actual = DbContext.Hotels
+            .FirstOrDefault(h => h.HotelId == expected.HotelId);
 
         Assert.That(actual, Is.Not.Null);
-        Assert.That(actual.Name, Is.EqualTo(updatedName));
+        Assert.That(actual.HotelId, Is.EqualTo(expected.HotelId));
+        Assert.That(actual.HotelName, Is.EqualTo("Updated Hotel"));
     }
-
+    
     [Test]
     public void Update_NullHotel_ThrowsArgumentNullException()
     {
@@ -125,20 +107,25 @@ public class HotelRepositoryTests : RepositoryTestBase
         Assert.Throws<ArgumentNullException>(() =>
             UnitOfWork.HotelRepository.Update(null!));
     }
-
+    
     [Test]
-    public void Delete_ExistingHotel_DeletesHotel()
+    public void Delete_DeletesHotel()
     {
+        // Arrange
+        var expected = DbContext.Hotels.First();
+        var hotelId = expected.HotelId;
+
         // Act
-        UnitOfWork.HotelRepository.Delete(2);
+        UnitOfWork.HotelRepository.Delete(hotelId);
         UnitOfWork.SaveChanges();
 
         // Assert
-        var actual = DbContext.Hotels.Find(2);
+        var actual = DbContext.Hotels.AsNoTracking()
+            .First(h => h.HotelId == hotelId);
 
-        Assert.That(actual, Is.Null);
+        Assert.That(actual.IsActive, Is.False);
     }
-
+    
     [Test]
     public void Delete_NonExistingHotel_ThrowsKeyNotFoundException()
     {

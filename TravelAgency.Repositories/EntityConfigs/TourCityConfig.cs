@@ -13,7 +13,5 @@ public class TourCityConfig : IEntityTypeConfiguration<TourCity>
         builder.HasOne(ct => ct.City).WithMany(c => c.TourCities);
 
         builder.HasOne(ct => ct.Tour).WithMany(t => t.TourCities);
-        
-        builder.HasOne(ct => ct.Hotel).WithMany(h => h.TourCities).OnDelete(DeleteBehavior.Restrict);
     }
 }

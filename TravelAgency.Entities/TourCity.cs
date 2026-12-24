@@ -9,8 +9,6 @@ public class TourCity
     public City City { get; set; } = null!;
 
     public int Days { get; set; }
-    public int HotelId { get; set; }
-    public Hotel Hotel { get; set; } = null!;
     public DateTime StartDate { get; set; }
     public DateTime EndDate { get; set; }
     public int VisitOrder { get; set; }

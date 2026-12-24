@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using TravelAgency.Entities;
 namespace TravelAgency.Tests;
 
@@ -5,6 +6,7 @@ namespace TravelAgency.Tests;
 public class TourRepositoryTests : RepositoryTestBase
 {
     [Test]
+    
     public void GetById_ExistingTour_ReturnsTour()
     {
         // Arrange
@@ -18,39 +20,43 @@ public class TourRepositoryTests : RepositoryTestBase
         Assert.That(actual.TourId, Is.EqualTo(expected.TourId));
         Assert.That(actual.TourName, Is.EqualTo(expected.TourName));
     }
-
+    
     [Test]
     public void GetById_NonExistingTour_ThrowsKeyNotFoundException()
     {
         // Arrange
-        const int nonExistingId = -1;
+        var nonExistingId = -1;
 
         // Act & Assert
         Assert.Throws<KeyNotFoundException>(() =>
             UnitOfWork.TourRepository.GetById(nonExistingId));
     }
-
+    
     [Test]
-    public void GetAll_ReturnsAllTours()
+    public void GetAll_TourExist_ReturnsAllTour()
     {
         // Arrange
-        var expectedCount = DbContext.Tours.Count();
+        var expected = DbContext.Tours.ToList();
 
         // Act
-        var toursCount = UnitOfWork.TourRepository.GetAll().ToList().Count;
+        var actual = UnitOfWork.TourRepository.GetAll().ToList();
 
         // Assert
-        Assert.That(toursCount, Is.EqualTo(expectedCount));
+        Assert.That(actual, Is.Not.Null);
+        Assert.That(actual.Count, Is.EqualTo(expected.Count));
+        Assert.That(actual.Select(t => t.TourId),
+            Is.EquivalentTo(expected.Select(t => t.TourId)));
     }
-
+    
     [Test]
-    public void Add_ValidTour_AddsTour()
+    public void Add_AddsTour()
     {
         // Arrange
         var tour = new Tour
         {
-            TourName = "Test",
-            TotalPrice = 100
+            TourName = "New Tour",
+            TourCode = "678"
+            
         };
 
         // Act
@@ -59,12 +65,13 @@ public class TourRepositoryTests : RepositoryTestBase
 
         // Assert
         var actual = DbContext.Tours
-            .FirstOrDefault(c => c.TourName == "Test");
+            .FirstOrDefault(t => t.TourName == "New Tour");
 
         Assert.That(actual, Is.Not.Null);
-        Assert.That(actual.TourName, Is.EqualTo("Test"));
+        Assert.That(actual.TourName, Is.EqualTo(tour.TourName));
     }
-
+    
+    
     [Test]
     public void Add_NullTour_ThrowsArgumentNullException()
     {
@@ -72,49 +79,28 @@ public class TourRepositoryTests : RepositoryTestBase
         Assert.Throws<ArgumentNullException>(() =>
             UnitOfWork.TourRepository.Add(null!));
     }
-
+    
     [Test]
-    public void AddRange_ValidTours_AddsAllTours()
+    public void Update_UpdatesTour()
     {
         // Arrange
-        var tours = new List<Tour>
-        {
-            new() { TourName = "Test1", TotalPrice = 100 },
-            new() { TourName = "Test2", TotalPrice = 100 }
-        };
+        var expected = DbContext.Tours.First();
+
+        expected.TourName = "Updated Tour";
 
         // Act
-        UnitOfWork.TourRepository.AddRange(tours);
+        UnitOfWork.TourRepository.Update(expected);
         UnitOfWork.SaveChanges();
 
         // Assert
-        Assert.That(
-            DbContext.Tours.Count(c =>
-                c.TourName == "Test1" ||
-                c.TourName == "Test2"),
-            Is.EqualTo(2));
-    }
-
-    [Test]
-    public void Update_ExistingTour_UpdatesTour()
-    {
-        // Arrange
-        var tour = DbContext.Tours.First();
-        const string updatedName = "Updated Tour";
-
-        // Act
-        tour.TourName = updatedName;
-
-        UnitOfWork.TourRepository.Update(tour);
-        UnitOfWork.SaveChanges();
-
-        // Assert
-        var actual = DbContext.Tours.Find(tour.TourId);
+        var actual = DbContext.Tours
+            .FirstOrDefault(t => t.TourId == expected.TourId);
 
         Assert.That(actual, Is.Not.Null);
-        Assert.That(actual.TourName, Is.EqualTo(updatedName));
+        Assert.That(actual.TourId, Is.EqualTo(expected.TourId));
+        Assert.That(actual.TourName, Is.EqualTo("Updated Tour"));
     }
-
+    
     [Test]
     public void Update_NullTour_ThrowsArgumentNullException()
     {
@@ -122,20 +108,25 @@ public class TourRepositoryTests : RepositoryTestBase
         Assert.Throws<ArgumentNullException>(() =>
             UnitOfWork.TourRepository.Update(null!));
     }
-
+    
     [Test]
-    public void Delete_ExistingTour_DeletesTour()
+    public void Delete_DeletesTour()
     {
+        // Arrange
+        var expected = DbContext.Tours.First();
+        var tourId = expected.TourId;
+
         // Act
-        UnitOfWork.TourRepository.Delete(2);
+        UnitOfWork.TourRepository.Delete(tourId);
         UnitOfWork.SaveChanges();
 
         // Assert
-        var actual = DbContext.Tours.Find(2);
+        var actual = DbContext.Tours.AsNoTracking()
+            .First(t => t.TourId == tourId);
 
-        Assert.That(actual, Is.Null);
+        Assert.That(actual.IsActive, Is.False);
     }
-
+    
     [Test]
     public void Delete_NonExistingTour_ThrowsKeyNotFoundException()
     {

@@ -30,15 +30,17 @@ public class RepositoryTestBase
     {
         using var context = new TravelAgencyDbContext(GetDbOptions());
         context.Database.EnsureCreated();
-        DatabaseHelper.ClearDatabase(context);
-        DatabaseHelper.SeedDatabase(context);
+        var dbSeeder = new Dbseeder(context);
+        dbSeeder.ClearDatabase();
+        dbSeeder.SeedDatabase();
     }
 
     [OneTimeTearDown]
     public void OneTimeTearDown()
     {
         using var context = new TravelAgencyDbContext(GetDbOptions());
-        DatabaseHelper.ClearDatabase(context);
+        var dbSeeder = new Dbseeder(context);
+        dbSeeder.ClearDatabase();
     }
 
     private DbContextOptions<TravelAgencyDbContext> GetDbOptions() => new DbContextOptionsBuilder<TravelAgencyDbContext>()
